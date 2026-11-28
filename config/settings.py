@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -53,40 +55,15 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-mysql_database = os.environ.get("MYSQL_DATABASE")
-mysql_user = os.environ.get("MYSQL_USER", "root")
-mysql_password = os.environ.get("MYSQL_PASSWORD", "")
-mysql_host = os.environ.get("MYSQL_HOST", "localhost")
-mysql_port = os.environ.get("MYSQL_PORT", "3306")
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
-use_mysql = bool(mysql_database)
-if use_mysql:
-    try:
-        import pymysql
-
-        connection = pymysql.connect(
-            host=mysql_host,
-            port=int(mysql_port),
-            user=mysql_user,
-            password=mysql_password,
-            database=mysql_database,
-            connect_timeout=2,
-        )
-        connection.close()
-    except Exception:
-        use_mysql = False
-
-if use_mysql:
+if DATABASE_URL:
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": mysql_database,
-            "USER": mysql_user,
-            "PASSWORD": mysql_password,
-            "HOST": mysql_host,
-            "PORT": mysql_port,
-            "OPTIONS": {"charset": "utf8mb4"},
-        }
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
     }
 else:
     DATABASES = {
