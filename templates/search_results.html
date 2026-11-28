@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Tìm kiếm giao dịch · Sổ Thu Chi{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{% if query %}TÌM KIẾM{% else %}SỔ GIAO DỊCH{% endif %}</p><h1>{% if query %}Kết quả giao dịch{% else %}Tất cả giao dịch{% endif %}</h1><p class="muted">{% if query %}{{ result_count }} kết quả cho “{{ query }}”{% else %}{{ result_count }} giao dịch của bạn{% endif %}</p></div><a class="button button-secondary" href="{% url 'transaction_export' %}{% if query %}?q={{ query|urlencode }}{% endif %}">Xuất CSV</a></div>
+<form class="panel search-page-form" action="{% url 'transaction_search' %}" method="get"><div class="field"><label for="q">Từ khóa</label><input id="q" type="search" name="q" value="{{ query }}" placeholder="Ví dụ: tiền nhà"></div><button class="button" type="submit">Tìm kiếm</button></form>
+<section class="panel search-results-panel">
+    {% if transactions %}<div class="table-wrap"><table><thead><tr><th>Nội dung</th><th>Danh mục</th><th>Tài khoản</th><th>Ngày</th><th>Loại</th><th class="align-right">Số tiền</th><th></th></tr></thead>
+    <tbody>{% for item in transactions %}<tr><td><strong>{{ item.title }}</strong>{% if item.note %}<small class="table-note">{{ item.note|truncatechars:55 }}</small>{% endif %}</td><td>{{ item.category|default:"—" }}</td><td>{{ item.bank_account.name|default:"—" }}</td><td>{{ item.date|date:"d/m/Y" }}</td><td>{{ item.get_type_display }}</td><td class="align-right amount {% if item.type == 'income' %}positive{% else %}negative{% endif %}">{{ item.amount|floatformat:0 }} ₫</td><td><a class="text-link" href="{% url 'transaction_edit' item.pk %}">Sửa</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-state"><h3>{% if query %}Không tìm thấy giao dịch{% else %}Chưa có giao dịch{% endif %}</h3><p>{% if query %}Thử từ khóa khác hoặc kiểm tra chính tả.{% else %}Các khoản thu chi bạn thêm sẽ xuất hiện tại đây.{% endif %}</p></div>{% endif %}
+</section>
+{% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Phân trang">{% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">← Trước</a>{% endif %}<span>Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Tiếp →</a>{% endif %}</nav>{% endif %}
+{% endblock %}

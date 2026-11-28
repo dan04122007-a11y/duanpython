@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ThuChi">
+  <defs>
+    <linearGradient id="bg" x1="18" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1aaf78"/>
+      <stop offset="1" stop-color="#087052"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="34" fill="url(#bg)"/>
+  <rect x="31" y="43" width="66" height="52" rx="13" fill="#eafff4"/>
+  <path d="M31 58h66v8H31z" fill="#a9eacb"/>
+  <circle cx="78" cy="77" r="15" fill="#087052"/>
+  <path d="M83 70c-2-2-5-3-8-2-4 1-6 4-5 7 1 3 4 4 8 5 3 1 5 3 4 6-1 3-5 4-9 3-3-1-5-2-7-4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M79 63v31" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>

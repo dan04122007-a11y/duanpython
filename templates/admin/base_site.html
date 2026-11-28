@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_("Sổ Thu Chi") }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=12">
+{% endblock %}
+
+{% block branding %}
+    <h1 id="site-name">
+        <a href="{% url 'admin:index' %}"><img class="admin-brand-mark" src="{% static 'images/logo.svg' %}?v=logo3" alt="">{{ site_header|default:_("Sổ Thu Chi") }}</a>
+    </h1>
+{% endblock %}
+
+{% block userlinks %}
+    <a href="/">Xem trang web</a> /
+    {% if user.has_usable_password %}
+        <a href="{% url 'admin:password_change' %}">Đổi mật khẩu</a> /
+    {% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Đăng xuất</button>
+    </form>
+    {% include "admin/color_theme_toggle.html" %}
+{% endblock %}
+
+{% block nav-global %}
+    {% if user.is_staff %}
+        <nav class="admin-global-nav" aria-label="Điều hướng quản trị">
+            <a href="{% url 'admin:index' %}">Dashboard</a>
+            <a href="{% url 'admin:auth_user_changelist' %}">Quản lý người dùng</a>
+            <a href="{% url 'admin:transactions_transaction_changelist' %}">Quản lý giao dịch</a>
+            <a href="{% url 'admin:transactions_category_changelist' %}">Quản lý danh mục</a>
+            <a href="{% url 'admin_reports' %}">Báo cáo thống kê</a>
+            <a href="{% url 'admin:transactions_budget_changelist' %}">Quản lý ngân sách</a>
+            <a href="{% url 'admin:admin_logentry_changelist' %}">Nhật ký hoạt động</a>
+            <a href="{% url 'admin_system_settings' %}">Cài đặt hệ thống</a>
+        </nav>
+    {% endif %}
+{% endblock %}

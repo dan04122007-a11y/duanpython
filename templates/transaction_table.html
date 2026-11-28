@@ -1,0 +1,16 @@
+<section class="panel">
+    {% if transactions %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Nội dung</th><th>Danh mục</th><th>Tài khoản</th><th>Ngày</th><th class="align-right">Số tiền</th><th class="align-right">Thao tác</th></tr></thead>
+        <tbody>{% for item in transactions %}
+        <tr>
+            <td><strong>{{ item.title }}</strong>{% if item.note %}<small class="table-note">{{ item.note|truncatechars:55 }}</small>{% endif %}</td>
+            <td>{{ item.category|default:"—" }}</td><td>{{ item.bank_account.name|default:"—" }}</td><td>{{ item.date|date:"d/m/Y" }}</td>
+            <td class="align-right amount {% if item.type == 'income' %}positive{% else %}negative{% endif %}">{{ item.amount|floatformat:0 }} ₫</td>
+            <td class="align-right actions"><a class="text-link" href="{% url 'transaction_edit' item.pk %}">Sửa</a>
+                <form method="post" action="{% url 'transaction_delete' item.pk %}" class="inline-form" data-confirm="Bạn có chắc muốn xóa giao dịch này?">{% csrf_token %}<button class="text-button danger-text" type="submit">Xóa</button></form>
+            </td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="empty-state"><div class="empty-icon">＋</div><h3>Chưa có dữ liệu</h3><p>Các khoản giao dịch bạn thêm sẽ xuất hiện tại đây.</p></div>{% endif %}
+</section>

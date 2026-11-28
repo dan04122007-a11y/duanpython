@@ -1,0 +1,80 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#073f35">
+    <title>{% block title %}Sổ Thu Chi{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}?v=logo3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=grouped-bars-tooltip-1">
+    <script src="{% static 'js/main.js' %}" defer></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="sidebar-brand" href="{% url 'dashboard' %}">
+            <img class="wallet-logo" src="{% static 'images/logo.svg' %}?v=logo3" alt="Logo ThuChi"><strong>ThuChi</strong><small>Quản lý thu chi cá nhân</small>
+        </a>
+        <nav class="side-nav" aria-label="Điều hướng chính">
+            <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span>⌂</span> Trang chủ</a>
+            <a href="{% url 'income_list' %}" class="{% if request.resolver_match.url_name == 'income_list' %}active{% endif %}"><span>↙</span> Thu nhập</a>
+            <a href="{% url 'expense_list' %}" class="{% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}"><span>↗</span> Chi tiêu</a>
+            <a href="{% url 'bank_accounts' %}" class="{% if request.resolver_match.url_name == 'bank_accounts' or request.resolver_match.url_name == 'bank_account_edit' or request.resolver_match.url_name == 'bank_account_detail' %}active{% endif %}"><span>▤</span> Ngân hàng</a>
+            <a href="{% url 'categories' %}" class="{% if request.resolver_match.url_name == 'categories' %}active{% endif %}"><span>▦</span> Danh mục</a>
+            <a href="{% url 'budget' %}" class="{% if request.resolver_match.url_name == 'budget' %}active{% endif %}"><span>◎</span> Ngân sách</a>
+            <a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><span>▥</span> Báo cáo thống kê</a>
+            <a href="{% url 'savings' %}" class="{% if request.resolver_match.url_name == 'savings' %}active{% endif %}"><span>✦</span> Tiết kiệm</a>
+            <div class="nav-divider"></div>
+            <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><span>⚙</span> Cài đặt</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="side-logout" type="submit"><span>⇥</span> Đăng xuất</button></form>
+        </nav>
+        <div class="sidebar-quote">“Quản lý tài chính tốt là bước đầu của tự do!”<span>♥</span></div>
+    </aside>
+    <div class="content-shell">
+        <header class="app-topbar">
+            <form class="global-search" action="{% url 'transaction_search' %}" method="get">
+                <span aria-hidden="true">⌕</span><input type="search" name="q" value="{% if request.resolver_match.url_name == 'transaction_search' %}{{ request.GET.q }}{% endif %}" placeholder="Tìm kiếm giao dịch..." aria-label="Tìm kiếm giao dịch">
+            </form>
+            <div class="topbar-right">
+                {% if alerts %}<a class="notification-link" href="{% url 'budget' %}" aria-label="{{ alerts|length }} cảnh báo ngân sách">♧<span>{{ alerts|length }}</span></a>{% endif %}
+                <a class="quick-add" href="{% url 'transaction_create' %}">＋ <span>Thêm giao dịch</span></a>
+                <a class="account-chip" href="{% url 'settings' %}"><span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span>{{ user.first_name|default:user.username }}</span><span class="chevron">⌄</span></a>
+            </div>
+        </header>
+        <main class="page">
+{% else %}
+<header class="public-header"><a class="brand" href="{% url 'login' %}"><img class="brand-mark" src="{% static 'images/logo.svg' %}?v=logo3" alt="Logo Sổ Thu Chi"> Sổ Thu Chi</a></header>
+<main class="public-page">
+{% endif %}
+{% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+{% if user.is_authenticated %}
+<div class="chatbot" id="chatbot" data-endpoint="{% url 'chatbot' %}">
+    <button class="chatbot-toggle" id="chatbot-toggle" type="button" aria-label="Mở trợ lý tài chính" aria-expanded="false">💬</button>
+    <section class="chatbot-panel" id="chatbot-panel" aria-label="Trợ lý tài chính" hidden>
+        <header class="chatbot-header">
+            <div><img class="chatbot-avatar" src="{% static 'images/logo.svg' %}?v=logo3" alt=""><div><strong>Trợ lý ThuChi</strong><small>Hỗ trợ tài chính cá nhân</small></div></div>
+            <button id="chatbot-close" type="button" aria-label="Đóng">×</button>
+        </header>
+        <div class="chatbot-messages" id="chatbot-messages" aria-live="polite">
+            <div class="chatbot-message bot">Xin chào! Bạn muốn xem thông tin tài chính nào hôm nay?</div>
+        </div>
+        <div class="chatbot-suggestions">
+            <button type="button" data-question="Số dư tháng này">Số dư</button>
+            <button type="button" data-question="Chi tiêu tháng này">Chi tiêu</button>
+            <button type="button" data-question="Ngân sách">Ngân sách</button>
+        </div>
+        <form class="chatbot-form" id="chatbot-form">
+            {% csrf_token %}
+            <input id="chatbot-input" name="message" autocomplete="off" maxlength="300" placeholder="Nhập câu hỏi..." aria-label="Nội dung câu hỏi">
+            <button type="submit" aria-label="Gửi">➤</button>
+        </form>
+    </section>
+</div>
+{% endif %}
+{% if user.is_authenticated %}</main></div></div>{% else %}</main>{% endif %}
+<footer class="footer">Quản lý thu chi cá nhân · Dữ liệu của bạn được lưu riêng theo tài khoản</footer>
+</body>
+</html>

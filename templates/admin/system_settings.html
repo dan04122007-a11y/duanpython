@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+    <section class="module admin-settings-panel">
+        <h2>Cấu hình hiện tại</h2>
+        <p class="admin-settings-note">Các giá trị này chỉ đọc và được quản lý trong cấu hình môi trường của ứng dụng.</p>
+        <table>
+            <tbody>
+                {% for label, value in settings_rows %}
+                    <tr><th>{{ label }}</th><td>{{ value }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

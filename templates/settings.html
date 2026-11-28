@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Cài đặt tài khoản · Sổ Thu Chi{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">TÀI KHOẢN CỦA BẠN</p><h1>Cài đặt</h1><p class="muted">Cập nhật thông tin cá nhân và bảo mật tài khoản.</p></div></div>
+<div class="two-column settings-grid">
+    <section class="panel"><h2>Thông tin cá nhân</h2><p class="muted">Tên hiển thị sẽ được dùng trên trang tổng quan.</p>
+        <form method="post" class="form-stack">{% csrf_token %}<input type="hidden" name="form_type" value="profile">
+            {% for field in profile_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+            <div class="field"><label>Tên đăng nhập</label><input value="{{ user.username }}" disabled></div>
+            <button class="button" type="submit">Lưu thông tin</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Đổi mật khẩu</h2><p class="muted">Chọn mật khẩu mạnh và không dùng chung với dịch vụ khác.</p>
+        <form method="post" class="form-stack">{% csrf_token %}<input type="hidden" name="form_type" value="password">
+            {% for field in password_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+            <button class="button" type="submit">Đổi mật khẩu</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

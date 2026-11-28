@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% load bank_formatting %}
+{% block title %}Tổng quan · Sổ Thu Chi{% endblock %}
+{% block content %}
+<div class="welcome-banner">
+    <div><p class="eyebrow">QUẢN LÝ TÀI CHÍNH THÔNG MINH</p><h1>Xin chào, {{ user.first_name|default:user.username }} 👋</h1><p>Cùng quản lý chi tiêu thông minh hơn nhé!</p></div>
+    <div class="banner-art" aria-hidden="true"><span>₫</span><i>↗</i><b>▂ ▅ ▇</b></div>
+</div>
+<section class="summary-grid dashboard-summary">
+    <article class="summary-card income-card"><div class="summary-icon">↙</div><div><span>Tổng thu · {{ period_label }}</span><strong>{{ income|floatformat:0 }} ₫</strong><small>Tiền vào</small></div></article>
+    <article class="summary-card expense-card"><div class="summary-icon">↗</div><div><span>Tổng chi · {{ period_label }}</span><strong>{{ expense|floatformat:0 }} ₫</strong><small>Tiền ra</small></div></article>
+    <article class="summary-card balance-card"><div class="summary-icon">◉</div><div><span>Số dư · {{ period_label }}</span><strong>{{ balance|floatformat:0 }} ₫</strong><small>Thu nhập trừ chi tiêu</small></div></article>
+    <article class="summary-card budget-card"><div class="summary-icon">◎</div><div class="budget-summary-content"><span>Ngân sách tháng</span>
+        {% if budget_limit %}<strong>{{ budget_limit|floatformat:0 }} ₫</strong><div class="mini-progress"><span style="width:{{ budget_percent }}%"></span></div><small>{{ budget_percent }}% đã sử dụng</small>
+        {% else %}<strong>Chưa thiết lập</strong><small><a href="{% url 'budget' %}">Tạo ngân sách →</a></small>{% endif %}
+    </div></article>
+</section>
+<a class="dashboard-bank-balance" href="{% url 'bank_accounts' %}">
+    <div class="dashboard-bank-balance-info">
+        <span class="summary-icon" aria-hidden="true">▤</span>
+        <div>
+            <strong>Tổng số dư ngân hàng</strong>
+            <small>{% if bank_account_count %}{{ bank_account_count }} tài khoản đang theo dõi{% else %}Thêm tài khoản để bắt đầu theo dõi{% endif %}</small>
+        </div>
+    </div>
+    <div class="dashboard-bank-balance-total">
+        <strong>{{ bank_total_balance|vnd }} ₫</strong>
+        <span aria-hidden="true">→</span>
+    </div>
+</a>
+{% if alerts %}<div class="alert-strip"><strong>⚠ Cảnh báo ngân sách:</strong> {% for item in alerts %}{{ item.category }} đã vượt hạn mức{% if not forloop.last %}; {% endif %}{% endfor %}. <a href="{% url 'budget' %}">Xem ngân sách →</a></div>{% endif %}
+<div class="dashboard-grid">
+    <section class="panel chart-panel">
+        <div class="section-heading"><div class="title-with-icon"><span class="section-icon">▥</span><div><h2>Biểu đồ thu chi</h2><p class="muted">So sánh thu nhập và chi tiêu theo thời gian</p></div></div>
+            <div class="period-tabs" aria-label="Khoảng thời gian">
+                <a href="?period=7" class="{% if period == '7' %}selected{% endif %}">7 ngày</a><a href="?period=30" class="{% if period == '30' %}selected{% endif %}">30 ngày</a><a href="?period=month" class="{% if period == 'month' %}selected{% endif %}">Tháng</a><a href="?period=year" class="{% if period == 'year' %}selected{% endif %}">Năm</a>
+            </div>
+        </div>
+        <div class="chart-legend"><span><i class="legend-income"></i> Thu nhập</span><span><i class="legend-expense"></i> Chi tiêu</span></div>
+        <div class="cashflow-chart-wrap">
+            <canvas id="cashflow-chart" aria-label="Biểu đồ cột thu chi. Di chuột, nhấn hoặc dùng phím mũi tên để xem số tiền." role="img"></canvas>
+            <div id="cashflow-tooltip" class="cashflow-tooltip" role="status" aria-live="polite" hidden>
+                <strong data-tooltip-label></strong>
+                <span class="cashflow-tooltip-income" data-tooltip-income></span>
+                <span class="cashflow-tooltip-expense" data-tooltip-expense></span>
+            </div>
+        </div>
+    </section>
+    <section class="panel category-panel">
+        <div class="section-heading"><div class="title-with-icon"><span class="section-icon pie-icon">◉</span><div><h2>Chi tiêu theo danh mục</h2><p class="muted">{{ period_label }}</p></div></div></div>
+        {% if category_chart.values %}<div class="category-chart-layout"><div class="donut-wrap"><canvas id="category-chart" aria-label="Biểu đồ chi tiêu theo danh mục" role="img"></canvas><div class="donut-center"><strong>{{ category_total|floatformat:0|default:"0" }}</strong><small>VND</small></div></div>
+        <div id="category-legend" class="category-legend"></div></div>
+        {% else %}<div class="empty-chart">Chưa có khoản chi trong khoảng thời gian này.</div>{% endif %}
+    </section>
+</div>
+<div class="dashboard-grid lower-grid">
+    <section class="panel recent-panel">
+        <div class="section-heading"><div class="title-with-icon"><span class="section-icon">▤</span><div><h2>Giao dịch gần đây</h2><p class="muted">Các khoản thu chi mới nhất</p></div></div><a class="text-link" href="{% url 'transaction_search' %}">Xem tất cả →</a></div>
+        {% if recent_transactions %}<div class="recent-list">{% for item in recent_transactions %}
+            <div class="recent-item"><span class="transaction-icon {% if item.type == 'income' %}recent-income{% else %}recent-expense{% endif %}">{% if item.type == 'income' %}↙{% else %}↗{% endif %}</span><div class="recent-description"><strong>{{ item.title }}</strong><small>{{ item.date|date:"d/m/Y" }} · {{ item.get_type_display }}{% if item.category %} · {{ item.category }}{% endif %}{% if item.bank_account %} · {{ item.bank_account.name }}{% endif %}</small></div><strong class="recent-amount {% if item.type == 'income' %}positive{% else %}negative{% endif %}">{% if item.type == 'income' %}+{% else %}−{% endif %}{{ item.amount|floatformat:0 }} ₫</strong></div>
+        {% endfor %}</div>{% else %}<div class="empty-state compact"><p>Chưa có giao dịch. <a class="text-link" href="{% url 'transaction_create' %}">Thêm giao dịch đầu tiên →</a></p></div>{% endif %}
+    </section>
+    <section class="panel goal-panel">
+        <div class="section-heading"><div class="title-with-icon"><span class="section-icon pig-icon">✦</span><div><h2>Mục tiêu tiết kiệm</h2><p class="muted">Tiến độ mục tiêu gần nhất</p></div></div><a class="text-link" href="{% url 'savings' %}">Xem chi tiết →</a></div>
+        {% if savings_goal %}<div class="goal-content"><div class="goal-ring" style="--progress:{{ savings_goal.progress_percent }}%"><span>{{ savings_goal.progress_percent }}%</span></div><div class="goal-details"><h3>{{ savings_goal.name }}</h3><p>Đã tiết kiệm: <strong>{{ savings_goal.saved_amount|floatformat:0 }} ₫</strong></p><p>Mục tiêu: <strong>{{ savings_goal.target_amount|floatformat:0 }} ₫</strong></p>{% if savings_goal.target_date %}<small>Hạn {{ savings_goal.target_date|date:"d/m/Y" }}</small>{% endif %}<a class="text-link goal-edit" href="{% url 'savings_edit' savings_goal.pk %}">Cập nhật tiến độ →</a></div></div><div class="progress-track"><div class="progress-fill" style="width:{{ savings_goal.progress_percent }}%"></div></div>
+        {% else %}<div class="empty-state compact"><p>Đặt một mục tiêu để theo dõi khoản tiết kiệm của bạn.</p><a class="button button-secondary" href="{% url 'savings' %}">＋ Tạo mục tiêu</a></div>{% endif %}
+    </section>
+</div>
+{{ chart|json_script:"cashflow-data" }}
+{{ category_chart|json_script:"category-data" }}
+<script src="{% static 'js/charts.js' %}?v=grouped-bars-tooltip-1" defer></script>
+{% endblock %}

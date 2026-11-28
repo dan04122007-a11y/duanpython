@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load bank_formatting %}
+{% block title %}{{ account.name }} · Ngân hàng{% endblock %}
+
+{% block content %}
+    <a class="back-link" href="{% url 'bank_accounts' %}">← Quay lại tài khoản ngân hàng</a>
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">{{ account.bank_name }}</p>
+            <h1>{{ account.name }}</h1>
+            {% if account.account_number %}
+                <p class="muted">Số tài khoản · •••• {{ account.account_number|slice:"-4:" }}</p>
+            {% endif %}
+        </div>
+        <a class="button button-secondary" href="{% url 'bank_account_edit' account.pk %}">Sửa tài khoản</a>
+    </div>
+
+    <div class="summary-grid bank-detail-summary">
+        <article class="summary-card balance-card">
+            <span>Số dư hiện tại</span>
+            <strong>{{ account.balance|vnd }} ₫</strong>
+            <small>Đã gồm chuyển khoản và đối soát</small>
+        </article>
+        <article class="summary-card">
+            <span>Số dư ban đầu</span>
+            <strong>{{ account.opening_balance|vnd }} ₫</strong>
+            <small>Số dư khi bắt đầu theo dõi</small>
+        </article>
+        <article class="summary-card">
+            <span>Thu / chi đã liên kết</span>
+            <strong>{{ account.income_total|vnd }} / {{ account.expense_total|vnd }} ₫</strong>
+            <small>Không bao gồm chuyển khoản nội bộ</small>
+        </article>
+    </div>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <h2>Lịch sử giao dịch</h2>
+                <p class="muted">Số dư sau mỗi giao dịch được tính theo thời gian mới nhất.</p>
+            </div>
+        </div>
+
+        {% if entries %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Nội dung</th>
+                            <th>Loại</th>
+                            <th class="align-right">Biến động</th>
+                            <th class="align-right">Số dư sau giao dịch</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in entries %}
+                            <tr>
+                                <td>{{ entry.date|date:"d/m/Y" }}</td>
+                                <td>
+                                    <strong>{{ entry.title }}</strong>
+                                    <small class="table-note">{{ entry.detail }}</small>
+                                    {% if entry.note %}<small class="table-note">{{ entry.note }}</small>{% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if entry.kind == 'Thu nhập' %}badge-income{% elif entry.kind == 'Chi tiêu' %}badge-expense{% elif entry.kind == 'Chuyển khoản' %}badge-transfer{% else %}badge-reconciliation{% endif %}">
+                                        {{ entry.kind }}
+                                    </span>
+                                </td>
+                                <td class="align-right amount {% if entry.movement > 0 %}positive{% elif entry.movement < 0 %}negative{% endif %}">
+                                    {% if entry.movement > 0 %}+{% elif entry.movement < 0 %}−{% endif %}{{ entry.amount|vnd }} ₫
+                                </td>
+                                <td class="align-right amount">{{ entry.balance_after|vnd }} ₫</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state compact">
+                <p>Tài khoản này chưa có giao dịch, chuyển khoản hoặc lần đối soát nào.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

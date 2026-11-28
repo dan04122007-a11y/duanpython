@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Danh mục · Sổ Thu Chi{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">CÁ NHÂN HÓA SỔ THU CHI</p><h1>Danh mục</h1><p class="muted">Tổ chức các khoản thu và chi bằng danh mục riêng.</p></div></div>
+<div class="two-column category-management">
+    <section class="panel"><h2>Thêm danh mục</h2>
+        <form method="post" class="form-stack">{% csrf_token %}
+            {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+            {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+            <button class="button" type="submit">Thêm danh mục</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Danh mục của bạn</h2><p class="muted">Danh mục gắn với giao dịch cũ vẫn được lưu khi xóa.</p>
+        {% if categories %}<div class="category-list">{% for category in categories %}
+        <div class="category-row"><span class="category-color" style="--category-color:{{ category.color }}">{{ category.icon }}</span><div class="category-row-name"><strong>{{ category.name }}</strong><small>{{ category.get_type_display }}</small></div>
+            <form method="post" action="{% url 'category_delete' category.pk %}" data-confirm="Xóa danh mục {{ category.name }}? Giao dịch cũ sẽ không bị xóa.">{% csrf_token %}<button type="submit" class="text-button danger-text">Xóa</button></form>
+        </div>{% endfor %}</div>{% endif %}
+    </section>
+</div>
+{% endblock %}

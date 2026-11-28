@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Cập nhật mục tiêu · Sổ Thu Chi{% endblock %}
+
+{% block content %}
+    <div class="narrow">
+        <a class="back-link" href="{% url 'savings' %}">
+            ← Quay lại mục tiêu tiết kiệm
+        </a>
+
+        <section class="panel form-panel">
+            <p class="eyebrow">THEO DÕI TIẾN ĐỘ</p>
+            <h1>Cập nhật mục tiêu</h1>
+            <p class="muted">{{ goal.name }}</p>
+
+            <form method="post" class="form-stack">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="form-actions">
+                    <a class="button button-secondary" href="{% url 'savings' %}">
+                        Hủy
+                    </a>
+                    <button class="button" type="submit">Lưu thay đổi</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

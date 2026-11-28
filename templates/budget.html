@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Ngân sách · Sổ Thu Chi{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">LẬP KẾ HOẠCH CHI TIÊU</p><h1>Ngân sách tháng {{ selected_month }}/{{ selected_year }}</h1><p class="muted">Theo dõi hạn mức chi tiêu theo danh mục.</p></div>
+    <form method="get" class="year-filter budget-period-filter"><label for="month">Tháng</label><input id="month" type="number" name="month" min="1" max="12" value="{{ selected_month }}"><label for="year">Năm</label><input id="year" type="number" name="year" min="2000" max="2100" value="{{ selected_year }}"><button class="button button-secondary" type="submit">Xem</button></form>
+</div>
+<div class="two-column">
+    <section class="panel"><h2>Thêm ngân sách</h2><p class="muted">Mỗi danh mục chỉ có một ngân sách trong một tháng.</p>
+        <form method="post" class="form-stack">{% csrf_token %}
+            {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+            {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+            <button class="button" type="submit">Lưu ngân sách</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Ngân sách hiện tại</h2>
+        {% if budgets %}<div class="budget-list">{% for budget in budgets %}
+        <article class="budget-item">
+            <div class="section-heading"><div><strong>{{ budget.category }}</strong><small class="muted">{{ budget.spent|floatformat:0 }} / {{ budget.amount|floatformat:0 }} ₫ đã chi · {% widthratio budget.spent budget.amount 100 %}%</small></div>
+                <form method="post" action="{% url 'budget_delete' budget.pk %}" data-confirm="Bạn có chắc muốn xóa ngân sách này?">{% csrf_token %}<button class="text-button danger-text" type="submit">Xóa</button></form>
+            </div>
+            <div class="progress-track"><div class="progress-fill {% if budget.spent > budget.amount %}over-budget{% endif %}" style="width:{% if budget.spent >= budget.amount %}100{% else %}{% widthratio budget.spent budget.amount 100 %}{% endif %}%"></div></div>
+            {% if budget.spent > budget.amount %}<small class="field-error">Đã vượt ngân sách.</small>{% endif %}
+        </article>{% endfor %}</div>
+        {% else %}<div class="empty-state compact"><p>Chưa có ngân sách cho tháng này.</p></div>{% endif %}
+    </section>
+</div>
+{% endblock %}

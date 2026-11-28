@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Thu nhập · Sổ Thu Chi{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">DÒNG TIỀN VÀO</p>
+            <h1>Thu nhập</h1>
+            <p class="muted">
+                Tổng thu nhập đã ghi nhận:
+                <strong class="positive">{{ total|floatformat:0 }} ₫</strong>
+            </p>
+        </div>
+        <a class="button" href="{% url 'transaction_create' %}?type=income">
+            ＋ Thêm thu nhập
+        </a>
+    </div>
+
+    <form class="transaction-filters panel" method="get">
+        <div class="field filter-search">
+            <label for="q">Tìm kiếm</label>
+            <input
+                id="q"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Nội dung, ghi chú..."
+            >
+        </div>
+        <div class="field">
+            <label for="category">Danh mục</label>
+            <select id="category" name="category">
+                <option value="">Tất cả</option>
+                {% for category in categories %}
+                    <option
+                        value="{{ category.name }}"
+                        {% if selected_category == category.name %}selected{% endif %}
+                    >
+                        {{ category.icon }} {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="from">Từ ngày</label>
+            <input id="from" type="date" name="from" value="{{ start_date }}">
+        </div>
+        <div class="field">
+            <label for="to">Đến ngày</label>
+            <input id="to" type="date" name="to" value="{{ end_date }}">
+        </div>
+        <button class="button" type="submit">Lọc</button>
+        <a
+            class="button button-secondary export-button"
+            href="{% url 'transaction_export' %}?type=income&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&from={{ start_date }}&to={{ end_date }}"
+        >
+            Xuất CSV
+        </a>
+    </form>
+
+    <p class="result-count">{{ transaction_count }} giao dịch</p>
+
+    {% include "transaction_table.html" %}
+
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Phân trang">
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&from={{ start_date }}&to={{ end_date }}&page={{ page_obj.previous_page_number }}">
+                    ← Trước
+                </a>
+            {% endif %}
+            <span>
+                Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+                <a href="?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&from={{ start_date }}&to={{ end_date }}&page={{ page_obj.next_page_number }}">
+                    Tiếp →
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

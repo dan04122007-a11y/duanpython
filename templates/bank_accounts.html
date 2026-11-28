@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load bank_formatting %}
+{% block title %}Ngân hàng · Sổ Thu Chi{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">QUẢN LÝ TÀI SẢN</p>
+            <h1>Tài khoản ngân hàng</h1>
+            <p class="muted">Theo dõi số dư và giao dịch của các tài khoản bạn quản lý.</p>
+        </div>
+    </div>
+
+    <section class="bank-total-card">
+        <div class="bank-total-copy">
+            <span class="bank-total-icon" aria-hidden="true">₫</span>
+            <div>
+                <p class="eyebrow">TỔNG SỐ DƯ CÁC TÀI KHOẢN</p>
+                <p class="muted">Đã tính giao dịch, chuyển khoản và đối soát</p>
+            </div>
+        </div>
+        <strong>{{ total_balance|vnd }} <small>₫</small></strong>
+    </section>
+
+    <div class="two-column category-management">
+        <section class="panel">
+            <h2>Thêm tài khoản</h2>
+            <p class="muted">Không cần cung cấp mật khẩu, mã PIN hay thông tin đăng nhập ngân hàng.</p>
+            <form method="post" class="form-stack">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="account">
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+                <button class="button" type="submit">Thêm tài khoản</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Tài khoản của bạn</h2>
+            {% if accounts %}
+                <div class="category-list">
+                    {% for account in accounts %}
+                        <div class="category-row bank-account-row">
+                            <span class="category-color" style="--category-color:#16845f">₫</span>
+                            <div class="category-row-name">
+                                <strong>{{ account.name }}</strong>
+                                <small>
+                                    {{ account.bank_name }}
+                                    {% if account.account_number %} · •••• {{ account.account_number|slice:"-4:" }}{% endif %}
+                                </small>
+                                <small>Số dư: <strong>{{ account.balance|vnd }} ₫</strong></small>
+                            </div>
+                            <div class="bank-account-actions">
+                                <a class="text-link" href="{% url 'bank_account_detail' account.pk %}">Lịch sử</a>
+                                <a class="text-link" href="{% url 'bank_account_edit' account.pk %}">Sửa</a>
+                                <form
+                                    method="post"
+                                    action="{% url 'bank_account_delete' account.pk %}"
+                                    data-confirm="Xóa tài khoản {{ account.name }}? Các giao dịch liên quan vẫn được giữ lại."
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-button danger-text">Xóa</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state compact">
+                    <p>Bạn chưa thêm tài khoản ngân hàng nào.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if accounts %}
+        <div class="bank-operations-grid">
+            <section class="panel">
+                <h2>Chuyển tiền nội bộ</h2>
+                <p class="muted">Chuyển giữa các tài khoản của bạn; khoản này không tính vào thu nhập hoặc chi tiêu.</p>
+                <form method="post" class="form-stack">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="transfer">
+                    {% for field in transfer_form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button class="button" type="submit">Xác nhận chuyển tiền</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2>Đối soát số dư</h2>
+                <p class="muted">Nhập số dư theo sao kê. Hệ thống lưu số dư trước đó và chênh lệch để truy vết.</p>
+                <form method="post" class="form-stack">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reconcile">
+                    {% for field in reconciliation_form %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button class="button" type="submit">Lưu đối soát</button>
+                </form>
+            </section>
+        </div>
+    {% endif %}
+{% endblock %}

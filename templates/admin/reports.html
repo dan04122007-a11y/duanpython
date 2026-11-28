@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+{% load bank_formatting %}
+
+{% block content %}
+    <div class="admin-report-cards">
+        <article class="admin-report-card"><span>Thu trong tháng</span><strong>{{ month_income|vnd }} ₫</strong></article>
+        <article class="admin-report-card"><span>Chi trong tháng</span><strong>{{ month_expense|vnd }} ₫</strong></article>
+        <article class="admin-report-card"><span>Người dùng</span><strong>{{ user_count }}</strong></article>
+        <article class="admin-report-card"><span>Giao dịch</span><strong>{{ transaction_count }}</strong></article>
+        <article class="admin-report-card"><span>Tài khoản ngân hàng</span><strong>{{ account_count }}</strong></article>
+        <article class="admin-report-card"><span>Ngân sách</span><strong>{{ budget_count }}</strong></article>
+    </div>
+
+    <section class="module admin-report-table">
+        <h2>Thu chi theo tháng · {{ today|date:"Y" }}</h2>
+        <table>
+            <thead>
+                <tr><th>Tháng</th><th class="right">Thu</th><th class="right">Chi</th><th class="right">Chênh lệch</th></tr>
+            </thead>
+            <tbody>
+                {% for row in monthly_rows %}
+                    <tr>
+                        <th>Tháng {{ row.month }}</th>
+                        <td class="right">{{ row.income|vnd }} ₫</td>
+                        <td class="right">{{ row.expense|vnd }} ₫</td>
+                        <td class="right">{{ row.balance|vnd }} ₫</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

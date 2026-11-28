@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load bank_formatting %}
+{% block title %}Sửa tài khoản ngân hàng · Sổ Thu Chi{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back-link" href="{% url 'bank_accounts' %}">← Quay lại tài khoản ngân hàng</a>
+    <section class="panel form-panel">
+        <p class="eyebrow">QUẢN LÝ TÀI SẢN</p>
+        <h1>Sửa tài khoản ngân hàng</h1>
+        <p class="muted">Số dư ban đầu không thể sửa tại đây. Hãy dùng đối soát để ghi nhận mọi chênh lệch số dư.</p>
+        <p class="help-text">Số dư ban đầu: {{ account.opening_balance|vnd }} ₫</p>
+        <form method="post" class="form-stack">{% csrf_token %}
+            {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+            <div class="form-actions"><a class="button button-secondary" href="{% url 'bank_accounts' %}">Hủy</a><button class="button" type="submit">Lưu thay đổi</button></div>
+        </form>
+    </section>
+</div>
+{% endblock %}
